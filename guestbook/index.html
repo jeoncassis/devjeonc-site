@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>방명록 — jeonc의 개발홈</title>
-<link rel="stylesheet" href="/assets/site.css?v=20261116b">
+<title data-i18n-title="gb_title">방명록 — jeonc의 개발홈</title>
+<link rel="stylesheet" href="/assets/site.css?v=20261127">
+<script src="/assets/i18n.js?v=20261127"></script>
 <style>
   .head { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 8px; }
   .list { overflow-y: auto; border-top: 2px solid #222; }
@@ -13,24 +14,27 @@
 </style>
 </head>
 <body>
-<a class="home" href="/">← 홈</a>
+<a class="home" href="/" data-i18n="home_link">← 홈</a>
 <div class="head">
-  <div><h1>방명록</h1><p class="sub" style="margin:0">누구나 글을 남길 수 있어요. 제목을 누르면 내용을 볼 수 있어요.</p></div>
+  <div><h1 data-i18n="gb_h1">방명록</h1><p class="sub" style="margin:0" data-i18n="gb_sub">누구나 글을 남길 수 있어요. 제목을 누르면 내용을 볼 수 있어요.</p></div>
   <span class="spacer"></span>
-  <a class="btn" href="/guestbook/post.html?new=1">글쓰기</a>
+  <a class="btn" href="/guestbook/post.html?new=1" data-i18n="write">글쓰기</a>
 </div>
-<ul class="list fill" id="list"><li class="empty">불러오는 중…</li></ul>
+<ul class="list fill" id="list"><li class="empty" data-i18n="loading">불러오는 중…</li></ul>
 <div class="adminbar" id="adminbar"></div>
 
 <script type="module">
-import { db, collection, getDocs, query, orderBy, limit, fmtDate, watchUser, adminBar, $, errMsg } from '/assets/fb.js';
+import { db, collection, getDocs, query, orderBy, limit, fmtDate, watchUser, adminBar, $, errMsg } from '/assets/fb.js?v=20261127';
+
+let user = null;
 
 async function load() {
   const ul = $('#list');
   try {
     const snap = await getDocs(query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'), limit(300)));
     ul.textContent = '';
-    if (snap.empty) { ul.innerHTML = '<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>'; return; }
+    const emptyMsg = window.I18N ? window.I18N.t('gb_empty') : '아직 글이 없어요. 첫 글을 남겨 주세요!';
+    if (snap.empty) { ul.innerHTML = `<li class="empty">${emptyMsg}</li>`; return; }
     snap.forEach((d) => {
       const v = d.data();
       const li = document.createElement('li');
@@ -41,8 +45,16 @@ async function load() {
     });
   } catch (e) { ul.innerHTML = ''; const li = document.createElement('li'); li.className = 'empty'; li.textContent = errMsg(e); ul.append(li); }
 }
+
 load();
-watchUser((u) => adminBar($('#adminbar'), u));
+watchUser((u) => { user = u; adminBar($('#adminbar'), u); });
+
+if (window.I18N) {
+  window.I18N.onChange(() => {
+    load();
+    adminBar($('#adminbar'), user);
+  });
+}
 </script>
 </body>
 </html>

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>방명록 — jeonc의 개발홈</title>
-<link rel="stylesheet" href="/assets/site.css?v=20261116b">
+<title data-i18n-title="gb_title">방명록 — jeonc의 개발홈</title>
+<link rel="stylesheet" href="/assets/site.css?v=20261127">
+<script src="/assets/i18n.js?v=20261127"></script>
 </head>
 <body>
-<a class="home" href="/guestbook/">← 방명록 목록</a>
+<a class="home" href="/guestbook/" data-i18n="gb_back_link">← 방명록 목록</a>
 
 <!-- 글 보기 -->
 <section id="view" class="hidden">
@@ -15,56 +16,74 @@
   <div class="post-meta" id="vMeta"></div>
   <div class="post-body" id="vBody"></div>
   <div class="row end" style="margin-top:16px">
-    <button class="ghost hidden" id="btnEdit">수정</button>
-    <button class="danger hidden" id="btnDel">삭제</button>
+    <button class="ghost hidden" id="btnEdit" data-i18n="edit">수정</button>
+    <button class="danger hidden" id="btnDel" data-i18n="delete">삭제</button>
   </div>
 
   <div class="comments">
-    <h2>댓글</h2>
+    <h2 data-i18n="gb_comments_header">댓글</h2>
     <div id="cList"></div>
     <div id="cForm" class="hidden" style="margin-top:12px">
-      <textarea id="cBody" style="min-height:90px" placeholder="개발자 댓글 (관리자만 쓸 수 있어요)"></textarea>
-      <div class="row end" style="margin-top:8px"><button id="cSave">댓글 등록</button></div>
+      <textarea id="cBody" style="min-height:90px" placeholder="개발자 댓글 (관리자만 쓸 수 있어요)" data-i18n-placeholder="gb_comment_ph"></textarea>
+      <div class="row end" style="margin-top:8px"><button id="cSave" data-i18n="gb_comment_submit">댓글 등록</button></div>
     </div>
-    <p class="muted" id="cNote">댓글은 개발자만 남길 수 있어요.</p>
+    <p class="muted" id="cNote" data-i18n="gb_comment_note">댓글은 개발자만 남길 수 있어요.</p>
   </div>
 </section>
 
 <!-- 글쓰기 / 수정 -->
 <section id="edit" class="hidden">
-  <h1 id="eHead">글쓰기</h1>
-  <label for="eName">이름</label>
-  <input type="text" id="eName" maxlength="30" placeholder="이름 또는 별명">
-  <label for="eTitle">제목</label>
-  <input type="text" id="eTitle" maxlength="100" placeholder="제목">
-  <label for="eBody">내용</label>
-  <textarea id="eBody" maxlength="5000" placeholder="하고 싶은 말을 자유롭게 남겨 주세요"></textarea>
-  <p class="muted">쓴 글은 같은 기기·같은 브라우저에서만 나중에 수정하거나 지울 수 있어요.</p>
+  <h1 id="eHead" data-i18n="write">글쓰기</h1>
+  <label for="eName" data-i18n="gb_label_name">이름</label>
+  <input type="text" id="eName" maxlength="30" placeholder="이름 또는 별명" data-i18n-placeholder="gb_ph_name">
+  <label for="eTitle" data-i18n="label_title">제목</label>
+  <input type="text" id="eTitle" maxlength="100" placeholder="제목" data-i18n-placeholder="label_title">
+  <label for="eBody" data-i18n="label_body">내용</label>
+  <textarea id="eBody" maxlength="5000" placeholder="하고 싶은 말을 자유롭게 남겨 주세요" data-i18n-placeholder="gb_ph_body"></textarea>
+  <p class="muted" data-i18n="gb_device_note">쓴 글은 같은 기기·같은 브라우저에서만 나중에 수정하거나 지울 수 있어요.</p>
   <div class="row end">
-    <button class="ghost" id="btnCancel">취소</button>
-    <button id="btnSave">등록</button>
+    <button class="ghost" id="btnCancel" data-i18n="cancel">취소</button>
+    <button id="btnSave" data-i18n="submit">등록</button>
   </div>
 </section>
 
+<p class="empty hidden" id="emptyMsg" data-i18n="err_post_not_found"></p>
 <div class="adminbar" id="adminbar"></div>
 
 <script type="module">
 import {
   db, auth, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, getDocs, query, orderBy, serverTimestamp,
   watchUser, ensureUser, isOwner, adminBar, $, param, fmtDate, renderText, toast, errMsg,
-} from '/assets/fb.js';
+} from '/assets/fb.js?v=20261127';
 
 const id = param('id');
 let post = null;
 let user = null;
+let isPostMissing = false;
 
-function show(which) { $('#view').classList.toggle('hidden', which !== 'view'); $('#edit').classList.toggle('hidden', which !== 'edit'); }
+function t(k, vars) { return window.I18N ? window.I18N.t(k, vars) : k; }
+
+function show(which) {
+  isPostMissing = false;
+  $('#emptyMsg').classList.add('hidden');
+  $('#view').classList.toggle('hidden', which !== 'view');
+  $('#edit').classList.toggle('hidden', which !== 'edit');
+}
+
+function showEmpty() {
+  isPostMissing = true;
+  $('#emptyMsg').textContent = t('err_post_not_found');
+  $('#emptyMsg').classList.remove('hidden');
+  $('#view').classList.add('hidden');
+  $('#edit').classList.add('hidden');
+}
 
 function canEdit() { return post && user && (user.uid === post.uid || isOwner(user)); }
 
 function paintView() {
   $('#vTitle').textContent = post.title;
-  const edited = post.updatedAt && post.createdAt && post.updatedAt.seconds - post.createdAt.seconds > 5 ? ' (수정됨)' : '';
+  const editedTag = t('post_edited_tag');
+  const edited = post.updatedAt && post.createdAt && post.updatedAt.seconds - post.createdAt.seconds > 5 ? ` (${editedTag})` : '';
   $('#vMeta').textContent = `${post.name} · ${fmtDate(post.createdAt)}${edited}`;
   renderText($('#vBody'), post.body);
   $('#btnEdit').classList.toggle('hidden', !canEdit());
@@ -78,17 +97,19 @@ async function loadComments() {
   try {
     const snap = await getDocs(query(collection(db, 'guestbook', id, 'comments'), orderBy('createdAt', 'asc')));
     box.textContent = '';
-    if (snap.empty) { box.innerHTML = '<p class="muted">아직 댓글이 없어요.</p>'; return; }
+    if (snap.empty) { box.innerHTML = `<p class="muted">${t('gb_no_comments')}</p>`; return; }
+    const devLabel = t('developer');
+    const delLabel = t('gb_delete_comment');
     snap.forEach((d) => {
       const c = d.data();
       const div = document.createElement('div'); div.className = 'comment';
-      const who = document.createElement('div'); who.className = 'who'; who.textContent = `개발자 · ${fmtDate(c.createdAt)}`;
+      const who = document.createElement('div'); who.className = 'who'; who.textContent = `${devLabel} · ${fmtDate(c.createdAt)}`;
       const body = document.createElement('div'); body.className = 'body'; renderText(body, c.body);
       div.append(who, body);
       if (isOwner(user)) {
-        const del = document.createElement('button'); del.className = 'link'; del.textContent = '댓글 삭제';
+        const del = document.createElement('button'); del.className = 'link'; del.textContent = delLabel;
         del.onclick = async () => {
-          if (!confirm('이 댓글을 삭제할까요?')) return;
+          if (!confirm(t('confirm_delete_comment'))) return;
           try { await deleteDoc(doc(db, 'guestbook', id, 'comments', d.id)); loadComments(); } catch (e) { toast(errMsg(e)); }
         };
         div.append(del);
@@ -101,15 +122,19 @@ async function loadComments() {
 async function loadPost() {
   try {
     const s = await getDoc(doc(db, 'guestbook', id));
-    if (!s.exists()) { document.body.insertAdjacentHTML('beforeend', '<p class="empty">글을 찾을 수 없어요. 삭제되었을 수 있어요.</p>'); return; }
+    if (!s.exists()) { showEmpty(); return; }
     post = s.data();
     paintView(); show('view'); loadComments();
   } catch (e) { toast(errMsg(e)); }
 }
 
+function updateEditHead(isNew) {
+  $('#eHead').textContent = isNew ? t('write') : t('post_edit_title');
+  $('#btnSave').textContent = isNew ? t('submit') : t('save');
+}
+
 function openEdit(isNew) {
-  $('#eHead').textContent = isNew ? '글쓰기' : '글 수정';
-  $('#btnSave').textContent = isNew ? '등록' : '저장';
+  updateEditHead(isNew);
   $('#eName').value = isNew ? (localStorage.getItem('gbName') || '') : post.name;
   $('#eTitle').value = isNew ? '' : post.title;
   $('#eBody').value = isNew ? '' : post.body;
@@ -118,7 +143,7 @@ function openEdit(isNew) {
 
 $('#btnSave').onclick = async () => {
   const name = $('#eName').value.trim(), title = $('#eTitle').value.trim(), body = $('#eBody').value.trim();
-  if (!name || !title || !body) { toast('이름, 제목, 내용을 모두 적어 주세요.'); return; }
+  if (!name || !title || !body) { toast(t('gb_err_all_fields')); return; }
   $('#btnSave').disabled = true;
   try {
     const u = await ensureUser();
@@ -129,7 +154,7 @@ $('#btnSave').onclick = async () => {
     } else {
       await updateDoc(doc(db, 'guestbook', id), { name, title, body, updatedAt: serverTimestamp() });
       Object.assign(post, { name, title, body });
-      paintView(); show('view'); toast('수정했어요.');
+      paintView(); show('view'); toast(t('updated'));
     }
   } catch (e) { toast(errMsg(e)); }
   $('#btnSave').disabled = false;
@@ -137,7 +162,7 @@ $('#btnSave').onclick = async () => {
 $('#btnCancel').onclick = () => { if (id) show('view'); else location.href = '/guestbook/'; };
 $('#btnEdit').onclick = () => openEdit(false);
 $('#btnDel').onclick = async () => {
-  if (!confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
+  if (!confirm(t('confirm_delete'))) return;
   try { await deleteDoc(doc(db, 'guestbook', id)); location.replace('/guestbook/'); } catch (e) { toast(errMsg(e)); }
 };
 $('#cSave').onclick = async () => {
@@ -158,6 +183,20 @@ watchUser((u) => {
   if (!started) { started = true; if (id) loadPost(); else openEdit(true); }
   else if (post) { paintView(); loadComments(); }
 });
+
+if (window.I18N) {
+  window.I18N.onChange(() => {
+    adminBar($('#adminbar'), user);
+    if (isPostMissing) {
+      showEmpty();
+    } else if (post && !$('#view').classList.contains('hidden')) {
+      paintView();
+      loadComments();
+    } else if (!$('#edit').classList.contains('hidden')) {
+      updateEditHead(!id);
+    }
+  });
+}
 </script>
 </body>
 </html>

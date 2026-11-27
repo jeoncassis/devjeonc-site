@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개발자 소개 — jeonc의 개발홈</title>
-<link rel="stylesheet" href="/assets/site.css?v=20261116b">
+<title data-i18n-title="about_title">개발자 소개 — jeonc의 개발홈</title>
+<link rel="stylesheet" href="/assets/site.css?v=20261127">
+<script src="/assets/i18n.js?v=20261127"></script>
 <style>
   .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; min-height: 0; }
   .photo { max-height: 42%; }
@@ -28,31 +29,31 @@
 </style>
 </head>
 <body>
-<a class="home" href="/">← 홈</a>
-<h1>개발자 소개</h1>
-<p class="sub">Android &amp; Windows app developer</p>
+<a class="home" href="/" data-i18n="home_link">← 홈</a>
+<h1 data-i18n="about_h1">개발자 소개</h1>
+<p class="sub" data-i18n="dev_sub">Android &amp; Windows app developer</p>
 
 <div class="wrap fill">
   <section class="profile">
-    <div class="photo" id="photo">사진</div>
-    <div class="intro" id="intro">불러오는 중…</div>
+    <div class="photo" id="photo" data-i18n="about_photo">사진</div>
+    <div class="intro" id="intro" data-i18n="loading">불러오는 중…</div>
     <div id="introEdit" class="hidden">
-      <label for="photoFile" style="margin-top:0">사진 바꾸기 (선택)</label>
+      <label for="photoFile" style="margin-top:0" data-i18n="about_photo_change">사진 바꾸기 (선택)</label>
       <input type="file" id="photoFile" accept="image/*">
-      <label for="introText">소개글</label>
+      <label for="introText" data-i18n="about_intro_label">소개글</label>
       <textarea id="introText" maxlength="5000"></textarea>
       <div class="row end" style="margin-top:8px">
-        <button class="ghost" id="introCancel">취소</button>
-        <button id="introSave">저장</button>
+        <button class="ghost" id="introCancel" data-i18n="cancel">취소</button>
+        <button id="introSave" data-i18n="save">저장</button>
       </div>
     </div>
-    <div class="row end hidden" id="introTools" style="margin-top:8px"><button class="ghost" id="introEditBtn">소개 수정</button></div>
+    <div class="row end hidden" id="introTools" style="margin-top:8px"><button class="ghost" id="introEditBtn" data-i18n="about_intro_edit">소개 수정</button></div>
   </section>
 
   <section class="boards">
-    <div class="board" data-board="notice"><div class="bh"><h2>공지사항 및 알림</h2><span class="spacer"></span></div><ul class="list"></ul></div>
-    <div class="board" data-board="news"><div class="bh"><h2>최신 뉴스</h2><span class="spacer"></span></div><ul class="list"></ul></div>
-    <div class="board" data-board="word"><div class="bh"><h2>개발자의 한마디</h2><span class="spacer"></span></div><ul class="list"></ul></div>
+    <div class="board" data-board="notice"><div class="bh"><h2 data-i18n="about_board_notice">공지사항 및 알림</h2><span class="spacer"></span></div><ul class="list"></ul></div>
+    <div class="board" data-board="news"><div class="bh"><h2 data-i18n="about_board_news">최신 뉴스</h2><span class="spacer"></span></div><ul class="list"></ul></div>
+    <div class="board" data-board="word"><div class="bh"><h2 data-i18n="about_board_word">개발자의 한마디</h2><span class="spacer"></span></div><ul class="list"></ul></div>
   </section>
 </div>
 
@@ -62,7 +63,7 @@
 import {
   db, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, serverTimestamp,
   watchUser, isOwner, adminBar, $, fmtDate, renderText, toast, errMsg,
-} from '/assets/fb.js';
+} from '/assets/fb.js?v=20261127';
 
 let user = null;
 let profile = { intro: '', photo: '' };
@@ -70,11 +71,12 @@ let newPhoto = null;
 
 function paintProfile() {
   const p = $('#photo');
+  const t = (k, def) => (window.I18N ? window.I18N.t(k) : def);
   if (profile.photo) { p.style.backgroundImage = `url("${profile.photo}")`; p.textContent = ''; }
-  else { p.style.backgroundImage = ''; p.textContent = '사진'; }
+  else { p.style.backgroundImage = ''; p.textContent = t('about_photo', '사진'); }
   const i = $('#intro');
   if (profile.intro) { i.classList.remove('empty-intro'); renderText(i, profile.intro); }
-  else { i.classList.add('empty-intro'); i.textContent = '아직 소개글이 없어요.'; }
+  else { i.classList.add('empty-intro'); i.textContent = t('about_empty_intro', '아직 소개글이 없어요.'); }
   $('#introTools').classList.toggle('hidden', !isOwner(user) || !$('#introEdit').classList.contains('hidden'));
 }
 
@@ -91,7 +93,8 @@ async function loadBoard(el) {
   try {
     const snap = await getDocs(query(collection(db, name), orderBy('createdAt', 'desc'), limit(100)));
     ul.textContent = '';
-    if (snap.empty) { ul.innerHTML = '<li class="empty">아직 글이 없어요.</li>'; return; }
+    const emptyMsg = window.I18N ? window.I18N.t('about_empty_board') : '아직 글이 없어요.';
+    if (snap.empty) { ul.innerHTML = `<li class="empty">${emptyMsg}</li>`; return; }
     snap.forEach((d) => {
       const v = d.data();
       const li = document.createElement('li');
@@ -108,7 +111,7 @@ function paintBoardTools() {
     const bh = el.querySelector('.bh');
     bh.querySelector('.btn')?.remove();
     if (isOwner(user)) {
-      const a = document.createElement('a'); a.className = 'btn'; a.textContent = '글쓰기';
+      const a = document.createElement('a'); a.className = 'btn'; a.textContent = window.I18N ? window.I18N.t('write') : '글쓰기';
       a.href = `/about/post.html?board=${el.dataset.board}&new=1`;
       bh.append(a);
     }
@@ -144,7 +147,7 @@ $('#introCancel').onclick = () => {
 $('#photoFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try { newPhoto = await shrink(f); $('#photo').style.backgroundImage = `url("${newPhoto}")`; $('#photo').textContent = ''; }
-  catch { toast('사진을 읽지 못했어요.'); }
+  catch { toast(window.I18N ? window.I18N.t('about_err_photo') : '사진을 읽지 못했어요.'); }
 };
 $('#introSave').onclick = async () => {
   const intro = $('#introText').value.trim();
@@ -154,7 +157,7 @@ $('#introSave').onclick = async () => {
     await setDoc(doc(db, 'profile', 'main'), { intro, photo, updatedAt: serverTimestamp() });
     profile = { intro, photo };
     $('#intro').classList.remove('hidden'); $('#introEdit').classList.add('hidden');
-    paintProfile(); toast('저장했어요.');
+    paintProfile(); toast(window.I18N ? window.I18N.t('saved') : '저장했어요.');
   } catch (e) { toast(errMsg(e)); }
   $('#introSave').disabled = false;
 };
@@ -162,6 +165,15 @@ $('#introSave').onclick = async () => {
 loadProfile();
 document.querySelectorAll('.board').forEach(loadBoard);
 watchUser((u) => { user = u; adminBar($('#adminbar'), u); paintProfile(); paintBoardTools(); });
+
+if (window.I18N) {
+  window.I18N.onChange(() => {
+    paintProfile();
+    paintBoardTools();
+    adminBar($('#adminbar'), user);
+    document.querySelectorAll('.board').forEach(loadBoard);
+  });
+}
 </script>
 </body>
 </html>

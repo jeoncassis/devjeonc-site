@@ -72,22 +72,24 @@ export function toast(msg) {
 
 export function errMsg(e) {
   const c = e && e.code || '';
-  if (c.includes('permission-denied')) return '권한이 없어요. (내가 쓴 글이 아니거나, 관리자만 할 수 있는 작업이에요)';
-  if (c.includes('popup-closed')) return '로그인 창이 닫혔어요.';
-  if (c.includes('unavailable') || c.includes('network')) return '인터넷 연결을 확인해 주세요.';
-  return '문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  const t = (k, def) => (window.I18N && typeof window.I18N.t === 'function' ? window.I18N.t(k) : def);
+  if (c.includes('permission-denied')) return t('err_perm', '권한이 없어요. (내가 쓴 글이 아니거나, 관리자만 할 수 있는 작업이에요)');
+  if (c.includes('popup-closed')) return t('err_popup_closed', '로그인 창이 닫혔어요.');
+  if (c.includes('unavailable') || c.includes('network')) return t('err_network', '인터넷 연결을 확인해 주세요.');
+  return t('err_generic', '문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
 }
 
 /** 페이지 아래 '관리자 로그인' 줄 */
 export function adminBar(el, user) {
   el.textContent = '';
+  const t = (k, def) => (window.I18N && typeof window.I18N.t === 'function' ? window.I18N.t(k) : def);
   if (isOwner(user)) {
-    el.append('관리자로 로그인됨 · ');
-    const b = document.createElement('button'); b.className = 'link'; b.textContent = '로그아웃';
+    el.append(t('admin_logged_in', '관리자로 로그인됨 · '));
+    const b = document.createElement('button'); b.className = 'link'; b.textContent = t('admin_logout', '로그아웃');
     b.onclick = () => logout().catch((e) => toast(errMsg(e)));
     el.append(b);
   } else {
-    const b = document.createElement('button'); b.className = 'link'; b.textContent = '관리자 로그인';
+    const b = document.createElement('button'); b.className = 'link'; b.textContent = t('admin_login', '관리자 로그인');
     b.onclick = () => ownerLogin().catch((e) => toast(errMsg(e)));
     el.append(b);
   }

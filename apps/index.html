@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jeonc 앱 목록</title>
+<title data-i18n-title="apps_title">jeonc 앱 목록</title>
+<script src="/assets/i18n.js?v=20261127"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 1040px; margin: 32px auto; padding: 0 20px; color: #222; line-height: 1.6; }
@@ -23,6 +24,8 @@
   .dl { flex: none; padding: 4px 12px; border: 1px solid #1a5fb4; border-radius: 6px; font-size: 0.85rem; }
   .dl:hover { background: #1a5fb4; color: #fff; text-decoration: none; }
   .note { color: #888; font-size: 0.8rem; margin-top: 12px; }
+  .apps-ko-note { color: #888; font-size: 0.85rem; margin: -10px 0 16px; }
+  .apps-ko-note:empty { display: none; margin: 0; }
   footer { margin-top: 40px; color: #999; font-size: 0.85rem; }
   .home { display: inline-block; margin-bottom: 24px; color: #666; font-size: 0.9rem; }
   section { scroll-margin-top: 24px; display: flex; flex-direction: column; min-height: 0; }
@@ -46,50 +49,51 @@
 </style>
 </head>
 <body>
-<a class="home" href="/">← 홈</a>
-<h1>앱 목록</h1>
-<p class="sub">Android &amp; Windows app developer</p>
+<a class="home" href="/" data-i18n="home_link">← 홈</a>
+<h1 data-i18n="apps_h1">앱 목록</h1>
+<p class="sub" data-i18n="dev_sub">Android &amp; Windows app developer</p>
+<p class="note apps-ko-note" data-i18n="apps_ko_only_note"></p>
 <div class="cols">
 <section id="android">
-<h2>Android</h2>
+<h2 data-i18n="apps_sec_android">Android</h2>
 <ul>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.accurateweather">날씨알리미 - 노르웨이 기상청 예보</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.brainMaster">두뇌마스터: 스도쿠 &amp; 퍼즐 IQ</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.lotto.lotto_camera">로또 카메라 - 안 되는 번호 지우개</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeon.mannercamera">매너 카메라</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.videomaker">비디오 메이커</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.sajuAndUnse">사주와운세</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.sudokugame">스도쿠게임</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.spaceguard">스페이스가드</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.rentalhousing.notifier">임대주택 알리미</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.politicalScale">정치저울 - 좌우 언론 비교</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.stocktracker">주식위젯</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.cointracker">코인차트위젯</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.lotto.numbergenerator">AI 로또번호추천</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.owlmakers.ledboard">LED 전광판 - 응원 메시지 보드</a></li>
-  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.mbtiAnalyzer">MBTI 테스트 - 64유형 성격 분석</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.accurateweather" data-i18n="app_weather">날씨알리미 - 노르웨이 기상청 예보</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.brainMaster" data-i18n="app_brain">두뇌마스터: 스도쿠 &amp; 퍼즐 IQ</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.lotto.lotto_camera" data-i18n="app_lotto_cam">로또 카메라 - 안 되는 번호 지우개</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeon.mannercamera" data-i18n="app_manner_cam">매너 카메라</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.videomaker" data-i18n="app_video_maker">비디오 메이커</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.sajuAndUnse" data-i18n="app_saju">사주와운세</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.sudokugame" data-i18n="app_sudoku">스도쿠게임</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.spaceguard" data-i18n="app_space_guard">스페이스가드</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.rentalhousing.notifier" data-i18n="app_rental">임대주택 알리미</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.politicalScale" data-i18n="app_political">정치저울 - 좌우 언론 비교</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.stocktracker" data-i18n="app_stock">주식위젯</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.cointracker" data-i18n="app_coin">코인차트위젯</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.lotto.numbergenerator" data-i18n="app_lotto_ai">AI 로또번호추천</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.owlmakers.ledboard" data-i18n="app_led">LED 전광판 - 응원 메시지 보드</a></li>
+  <li><a href="https://play.google.com/store/apps/details?id=com.jeonc.mbtiAnalyzer" data-i18n="app_mbti">MBTI 테스트 - 64유형 성격 분석</a></li>
 </ul>
 </section>
 <section class="pc" id="pc">
-<h2>Windows PC</h2>
+<h2 data-i18n="apps_sec_windows">Windows PC</h2>
 <ul>
   <li>
-    <span><a href="https://github.com/jeoncassis/ScreenCapture">화면 캡처</a><span class="meta">v1.0</span>
-      <span class="desc">드래그로 영역을 캡처해 바로 붙여넣기</span></span>
-    <a class="dl" href="https://github.com/jeoncassis/ScreenCapture/releases/latest/download/ScreenCapture.zip">다운로드</a>
+    <span><a href="https://github.com/jeoncassis/ScreenCapture" data-i18n="app_win_capture">화면 캡처</a><span class="meta">v1.0</span>
+      <span class="desc" data-i18n="app_win_capture_desc">드래그로 영역을 캡처해 바로 붙여넣기</span></span>
+    <a class="dl" href="https://github.com/jeoncassis/ScreenCapture/releases/latest/download/ScreenCapture.zip" data-i18n="apps_dl_btn">다운로드</a>
   </li>
   <li>
-    <span><a href="https://github.com/jeoncassis/PcMonitor">PC 모니터</a><span class="meta">v1.0</span>
-      <span class="desc">CPU·메모리·GPU·온도 실시간 그래프, 트레이 표시, 과부하 알림</span></span>
-    <a class="dl" href="https://github.com/jeoncassis/PcMonitor/releases/latest/download/PcMonitor.zip">다운로드</a>
+    <span><a href="https://github.com/jeoncassis/PcMonitor" data-i18n="app_win_monitor">PC 모니터</a><span class="meta">v1.0</span>
+      <span class="desc" data-i18n="app_win_monitor_desc">CPU·메모리·GPU·온도 실시간 그래프, 트레이 표시, 과부하 알림</span></span>
+    <a class="dl" href="https://github.com/jeoncassis/PcMonitor/releases/latest/download/PcMonitor.zip" data-i18n="apps_dl_btn">다운로드</a>
   </li>
   <li>
-    <span><a href="https://github.com/jeoncassis/OldFileCleaner">오래된 파일 정리기</a><span class="meta">v1.0</span>
-      <span class="desc">폴더 속 오래된 파일을 찾아 일반·완전 삭제</span></span>
-    <a class="dl" href="https://github.com/jeoncassis/OldFileCleaner/releases/latest/download/OldFileCleaner.zip">다운로드</a>
+    <span><a href="https://github.com/jeoncassis/OldFileCleaner" data-i18n="app_win_cleaner">오래된 파일 정리기</a><span class="meta">v1.0</span>
+      <span class="desc" data-i18n="app_win_cleaner_desc">폴더 속 오래된 파일을 찾아 일반·완전 삭제</span></span>
+    <a class="dl" href="https://github.com/jeoncassis/OldFileCleaner/releases/latest/download/OldFileCleaner.zip" data-i18n="apps_dl_btn">다운로드</a>
   </li>
 </ul>
-<p class="note">Windows 10/11용입니다. 압축을 풀고 exe를 실행하세요. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</p>
+<p class="note" data-i18n-html="apps_win_note">Windows 10/11용입니다. 압축을 풀고 exe를 실행하세요. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</p>
 </section>
 </div>
 <footer>Contact: jeoncassis@gmail.com</footer>
@@ -125,7 +129,23 @@
       badge.className = 'meta dlcount';
       targetMeta.insertAdjacentElement('afterend', badge);
     }
-    badge.textContent = `다운로드 ${count.toLocaleString('ko-KR')}회`;
+    badge.dataset.count = String(count);
+    if (window.I18N && typeof window.I18N.formatDownloads === 'function') {
+      badge.textContent = window.I18N.formatDownloads(count);
+    } else {
+      badge.textContent = `다운로드 ${count.toLocaleString('ko-KR')}회`;
+    }
+  }
+
+  if (window.I18N && typeof window.I18N.onChange === 'function') {
+    window.I18N.onChange(() => {
+      document.querySelectorAll('.pc .dlcount').forEach((badge) => {
+        const c = Number(badge.dataset.count);
+        if (!isNaN(c) && window.I18N && typeof window.I18N.formatDownloads === 'function') {
+          badge.textContent = window.I18N.formatDownloads(c);
+        }
+      });
+    });
   }
 
   async function loadRepoDownloads(li) {
