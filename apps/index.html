@@ -19,6 +19,7 @@
   .pc li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .pc .desc { display: block; color: #666; font-size: 0.85rem; }
   .pc .meta { color: #999; font-size: 0.8rem; margin-left: 6px; }
+  .pc .dlcount { color: #888; }
   .dl { flex: none; padding: 4px 12px; border: 1px solid #1a5fb4; border-radius: 6px; font-size: 0.85rem; }
   .dl:hover { background: #1a5fb4; color: #fff; text-decoration: none; }
   .note { color: #888; font-size: 0.8rem; margin-top: 12px; }
@@ -92,5 +93,88 @@
 </section>
 </div>
 <footer>Contact: jeoncassis@gmail.com</footer>
+<script>
+(function() {
+  const ONE_HOUR = 60 * 60 * 1000;
+
+  function getCache(repo) {
+    try {
+      const raw = localStorage.getItem('gh_dl_' + repo);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (data && typeof data.count === 'number' && typeof data.timestamp === 'number') {
+        return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function setCache(repo, count) {
+    try {
+      localStorage.setItem('gh_dl_' + repo, JSON.stringify({
+        count: count,
+        timestamp: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function renderCount(targetMeta, count) {
+    let badge = targetMeta.parentElement.querySelector('.dlcount');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'meta dlcount';
+      targetMeta.insertAdjacentElement('afterend', badge);
+    }
+    badge.textContent = `다운로드 ${count.toLocaleString('ko-KR')}회`;
+  }
+
+  async function loadRepoDownloads(li) {
+    const versionMeta = li.querySelector('.meta:not(.dlcount)');
+    const dlLink = li.querySelector('a.dl');
+    if (!versionMeta || !dlLink) return;
+
+    const href = dlLink.getAttribute('href') || dlLink.href || '';
+    const match = href.match(/github\.com\/jeoncassis\/([^/]+)\/releases/i);
+    if (!match) return;
+    const repo = match[1];
+
+    const cached = getCache(repo);
+    const now = Date.now();
+
+    if (cached && (now - cached.timestamp < ONE_HOUR)) {
+      renderCount(versionMeta, cached.count);
+      return;
+    }
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/jeoncassis/${encodeURIComponent(repo)}/releases`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const releases = await res.json();
+      if (!Array.isArray(releases)) throw new Error('Not an array');
+
+      let total = 0;
+      for (const rel of releases) {
+        if (Array.isArray(rel.assets)) {
+          for (const asset of rel.assets) {
+            if (typeof asset.download_count === 'number') {
+              total += asset.download_count;
+            }
+          }
+        }
+      }
+
+      setCache(repo, total);
+      renderCount(versionMeta, total);
+    } catch (err) {
+      if (cached && typeof cached.count === 'number') {
+        renderCount(versionMeta, cached.count);
+      }
+    }
+  }
+
+  const pcItems = document.querySelectorAll('section#pc li');
+  pcItems.forEach(loadRepoDownloads);
+})();
+</script>
 </body>
 </html>
