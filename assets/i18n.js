@@ -6,7 +6,7 @@
     ko: {
       // Common / Navigation
       home_link: '← 홈',
-      site_title: 'jeonc의 개발홈',
+      site_title: '퍼블릭 개발연구소',
       dev_sub: 'Android & Windows app developer',
       loading: '불러오는 중…',
       write: '글쓰기',
@@ -29,14 +29,14 @@
       err_title_required: '제목을 적어 주세요.',
 
       // index.html
-      home_title: 'jeonc의 개발홈',
-      home_desc: '이곳은 jeonc가 개발하며 노는 공간입니다.',
+      home_title: '퍼블릭 개발연구소',
+      home_desc: '이곳은 퍼블릭 개발연구소가 개발하며 노는 공간입니다.',
       home_btn_about: '개발자 소개',
       home_btn_apps: '앱 보러가기',
       home_btn_guestbook: '방명록',
 
       // about/index.html & about/post.html
-      about_title: '개발자 소개 — jeonc의 개발홈',
+      about_title: '개발자 소개 — 퍼블릭 개발연구소',
       about_h1: '개발자 소개',
       about_back_link: '← 개발자 소개',
       about_photo: '사진',
@@ -53,7 +53,7 @@
       post_write_title: '{board} — 글쓰기',
 
       // apps/index.html
-      apps_title: 'jeonc 앱 목록',
+      apps_title: '퍼블릭 개발연구소 앱 목록',
       apps_h1: '앱 목록',
       apps_sec_android: 'Android',
       apps_sec_windows: 'Windows PC',
@@ -91,7 +91,7 @@
       dl_count_other: '다운로드 {count}회',
 
       // guestbook/index.html & guestbook/post.html
-      gb_title: '방명록 — jeonc의 개발홈',
+      gb_title: '방명록 — 퍼블릭 개발연구소',
       gb_h1: '방명록',
       gb_sub: '누구나 글을 남길 수 있어요. 제목을 누르면 내용을 볼 수 있어요.',
       gb_empty: '아직 글이 없어요. 첫 글을 남겨 주세요!',
@@ -124,7 +124,7 @@
     en: {
       // Common / Navigation
       home_link: '← Home',
-      site_title: "jeonc's Dev Home",
+      site_title: "Public DevLab",
       dev_sub: 'Android & Windows app developer',
       loading: 'Loading…',
       write: 'New Post',
@@ -147,14 +147,14 @@
       err_title_required: 'Please enter a title.',
 
       // index.html
-      home_title: "jeonc's Dev Home",
-      home_desc: "A playground where jeonc develops and explores.",
+      home_title: "Public DevLab",
+      home_desc: "A playground where Public DevLab develops and explores.",
       home_btn_about: 'About Developer',
       home_btn_apps: 'View Apps',
       home_btn_guestbook: 'Guestbook',
 
       // about/index.html & about/post.html
-      about_title: "About Developer — jeonc's Dev Home",
+      about_title: "About Developer — Public DevLab",
       about_h1: 'About Developer',
       about_back_link: '← About Developer',
       about_photo: 'Photo',
@@ -171,7 +171,7 @@
       post_write_title: '{board} — New Post',
 
       // apps/index.html
-      apps_title: "jeonc's Apps",
+      apps_title: "Public DevLab Apps",
       apps_h1: 'Apps',
       apps_sec_android: 'Android',
       apps_sec_windows: 'Windows PC',
@@ -209,7 +209,7 @@
       dl_count_other: '{count} downloads',
 
       // guestbook/index.html & guestbook/post.html
-      gb_title: "Guestbook — jeonc's Dev Home",
+      gb_title: "Guestbook — Public DevLab",
       gb_h1: 'Guestbook',
       gb_sub: 'Anyone can leave a message. Click a title to view the post.',
       gb_empty: 'No messages yet. Be the first to leave one!',
