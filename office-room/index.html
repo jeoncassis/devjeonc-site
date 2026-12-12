@@ -18,11 +18,20 @@
   .live.bad { color: #fbbf24; font-weight: 700; }
   .gate { max-width: 420px; margin: 18vh auto; text-align: center; background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 28px; }
   .gate p { color: #93a6d1; line-height: 1.6; }
-  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 14px; padding: 14px; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; padding: 12px; }
+  .layout[hidden] { display: none; }
+  .mainc { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  /* 그림은 남은 높이에 맞춰 16:9로 — 아래 활동 칸 최소 110px 확보 */
+  #building { width: min(100%, calc((100vh - 52px - 24px - 10px - 110px) * 16 / 9)); align-self: center; flex: none; }
+  .tick-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tick-panel .ticker { flex: 1; max-height: none; margin-top: 4px; }
   .panel { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 14px; }
   .panel h3 { margin: 0 0 8px; font-size: 15px; }
   .panel h4 { margin: 12px 0 6px; font-size: 13px; color: #93a6d1; }
-  .side { display: flex; flex-direction: column; gap: 14px; }
+  .side { display: grid; grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+  .side .panel { overflow-y: auto; min-height: 0; }
   .cards { display: flex; flex-direction: column; gap: 6px; }
   .card { background: #1a2e5c; border: 1px solid #2a4180; border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
   .card.click { cursor: pointer; }
@@ -50,7 +59,14 @@
   .modal { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px; z-index: 50; }
   .modal[hidden] { display: none; }
   .box { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 18px; width: min(760px, 100%); max-height: 88vh; overflow-y: auto; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    body { overflow: auto; display: block; }
+    .layout { grid-template-columns: 1fr; }
+    #building { width: 100%; }
+    .side { display: flex; flex-direction: column; }
+    .side .panel { overflow: visible; }
+    .tick-panel .ticker { max-height: 180px; }
+  }
 </style>
 </head>
 <body>
@@ -68,9 +84,9 @@
 </div>
 
 <main class="layout" id="main" hidden>
-  <section>
+  <section class="mainc">
     <div id="building"></div>
-    <div class="panel" style="margin-top:14px">
+    <div class="panel tick-panel">
       <h3>📜 최근 활동</h3>
       <div class="ticker" id="ticker"></div>
     </div>
