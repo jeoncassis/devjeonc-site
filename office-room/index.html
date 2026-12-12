@@ -20,18 +20,26 @@
   .gate p { color: #93a6d1; line-height: 1.6; }
   html, body { height: 100%; }
   body { display: flex; flex-direction: column; overflow: hidden; }
-  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; padding: 12px; }
+  /* 넓은 화면: [건물+활동] [직원+일] [회사 보고] 세 칸, 페이지 스크롤 없음 */
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px 340px; gap: 10px; padding: 10px; }
   .layout[hidden] { display: none; }
   .mainc { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
   /* 그림은 남은 높이에 맞춰 16:9로 — 아래 활동 칸 최소 110px 확보 */
-  #building { width: min(100%, calc((100vh - 52px - 24px - 10px - 110px) * 16 / 9)); align-self: center; flex: none; }
-  .tick-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #building { width: min(100%, calc((100vh - 250px) * 16 / 9)); align-self: center; flex: none; }  /* JS fitBuilding()이 정확히 다시 맞춤 */
+  .tick-panel { flex: 1; min-height: 160px; display: flex; flex-direction: column; padding: 10px 14px; }
   .tick-panel .ticker { flex: 1; max-height: none; margin-top: 4px; }
   .panel { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 14px; }
   .panel h3 { margin: 0 0 8px; font-size: 15px; }
   .panel h4 { margin: 12px 0 6px; font-size: 13px; color: #93a6d1; }
-  .side { display: grid; grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
-  .side .panel { overflow-y: auto; min-height: 0; }
+  .side { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .side .panel, .rep-col { overflow-y: auto; min-height: 0; }
+  .rep-col .md { font-size: 13px; }
+  /* 중간 화면: 보고를 오른쪽 칸 아래로 */
+  @media (max-width: 1250px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    .mainc { grid-row: 1 / 3; }
+    .side { grid-template-rows: auto minmax(0, 1fr); }
+  }
   .cards { display: flex; flex-direction: column; gap: 6px; }
   .card { background: #1a2e5c; border: 1px solid #2a4180; border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
   .card.click { cursor: pointer; }
@@ -59,9 +67,11 @@
   .modal { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px; z-index: 50; }
   .modal[hidden] { display: none; }
   .box { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 18px; width: min(760px, 100%); max-height: 88vh; overflow-y: auto; }
-  @media (max-width: 900px) {
+  @media (max-width: 700px) {
     body { overflow: auto; display: block; }
-    .layout { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: 1fr; grid-template-rows: none; }
+    .mainc { grid-row: auto; }
+    .rep-col { overflow: visible; }
     #building { width: 100%; }
     .side { display: flex; flex-direction: column; }
     .side .panel { overflow: visible; }
@@ -104,11 +114,11 @@
       <h4>⚠️ 실패</h4><div class="cards" id="failed"></div>
       <h4>✅ 최근 완료</h4><div class="cards" id="done"></div>
     </div>
-    <div class="panel">
+  </aside>
+  <aside class="panel rep-col">
       <h3>📑 오늘의 회사 보고</h3>
       <div class="tabs" id="tabs"></div>
       <div class="md" id="report"></div>
-    </div>
   </aside>
 </main>
 
@@ -210,6 +220,14 @@ function tickLive() {
 }
 setInterval(tickLive, 30000);
 
+function fitBuilding() {
+  const m = document.querySelector('.mainc'), b = $('#building');
+  if (!m || !m.clientHeight || innerWidth <= 700) { b.style.width = ''; return; }
+  const h = m.clientHeight - 10 - 160;
+  b.style.width = Math.max(240, Math.min(m.clientWidth, h * 16 / 9)) + 'px';
+}
+addEventListener('resize', fitBuilding);
+
 function gate(msg, showLogin) {
   $("#main").hidden = true; $("#gate").hidden = false;
   $("#gateMsg").textContent = msg; $("#btnIn").hidden = !showLogin;
@@ -225,6 +243,7 @@ watchUser((u) => {
     return;
   }
   $("#gate").hidden = true; $("#main").hidden = false;
+  requestAnimationFrame(fitBuilding);
   if (!view) view = OfficeView($("#building"), { image: "office.jpg?v=20261212" });
   unsub = onSnapshot(doc(db, "office", "status"), (snap) => {
     if (!snap.exists()) { $("#live").textContent = "아직 사무실 서버에서 받은 정보가 없어요"; return; }
