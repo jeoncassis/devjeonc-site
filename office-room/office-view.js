@@ -52,23 +52,23 @@
            ${r.id === "ceo" && S.stats?.new_directive ? '<span class="ov-mail" title="대표님 지시 처리 중">📩</span>' : ""}
          </div>`).join("");
 
-      // 대표님: 항상 대표실 가운데
-      const ceoAv = S.company?.ceo_avatar;
-      let ceo = layer.querySelector(".ov-ceo");
-      if (ceoAv && !ceo) {
-        ceo = document.createElement("div");
-        ceo.className = "ov-person ov-ceo";
-        ceo.innerHTML = `<img class="ov-sprite" alt="대표님" src="${sprite(ceoAv)}"><div class="ov-tag">대표님</div>`;
-        layer.append(ceo);
-      }
-      if (ceo) {
-        const r = roomOf("ceo");
-        ceo.style.left = (r.x + r.w * 0.5) + "%";
-        ceo.style.top = (r.y + r.h * 0.93) + "%";
+      // 고정 인물(대표님·메니저 등): AI 없이 정해진 방에 서 있음
+      for (const [i, f] of (S.company?.fixtures || []).entries()) {
+        let el = layer.querySelector(`.ov-fixed[data-fix="${i}"]`);
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "ov-person ov-fixed" + (f.ceo ? " ov-ceo" : "");
+          el.dataset.fix = i;
+          el.innerHTML = `<img class="ov-sprite" alt="${esc(f.name)}" src="${sprite(f.avatar)}"><div class="ov-tag">${esc(f.name)}</div>`;
+          layer.append(el);
+        }
+        const r = roomOf(f.room);
+        el.style.left = (r.x + r.w * (f.x ?? 0.5)) + "%";
+        el.style.top = (r.y + r.h * 0.93) + "%";
       }
 
       const ids = new Set(S.employees.map((e) => e.id));
-      layer.querySelectorAll(".ov-person:not(.ov-ceo)").forEach((el) => { if (!ids.has(el.dataset.id)) el.remove(); });
+      layer.querySelectorAll(".ov-person:not(.ov-fixed)").forEach((el) => { if (!ids.has(el.dataset.id)) el.remove(); });
       const groups = {};
       S.employees.forEach((e) => (groups[e.room] ||= []).push(e));
 
