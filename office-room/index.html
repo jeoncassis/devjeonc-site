@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AI 오피스</title>
+<link rel="stylesheet" href="office-view.css?v=20261212">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c1730; color: #e6eeff; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #0a142d; border-bottom: 1px solid #2a4180; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  .sp { flex: 1; }
+  .btn { background: #1a2e5c; color: #e6eeff; border: 1px solid #2a4180; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-family: inherit; }
+  .btn.red { background: #ef4444; border-color: #f87171; }
+  .live { font-size: 12px; color: #93a6d1; }
+  .live.bad { color: #fbbf24; font-weight: 700; }
+  .gate { max-width: 420px; margin: 18vh auto; text-align: center; background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 28px; }
+  .gate p { color: #93a6d1; line-height: 1.6; }
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 14px; padding: 14px; }
+  .panel { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 14px; }
+  .panel h3 { margin: 0 0 8px; font-size: 15px; }
+  .panel h4 { margin: 12px 0 6px; font-size: 13px; color: #93a6d1; }
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .cards { display: flex; flex-direction: column; gap: 6px; }
+  .card { background: #1a2e5c; border: 1px solid #2a4180; border-radius: 12px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+  .card.click { cursor: pointer; }
+  .card.click:hover { border-color: #60a5fa; }
+  .card.ap { border-color: #f59e0b; }
+  .card.bad { border-color: #ef4444; }
+  .card .t { font-weight: 700; font-size: 13px; }
+  .card .s { color: #93a6d1; font-size: 12px; }
+  .av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; border: 2px solid #fff3; }
+  .badge { background: #0c1730; border: 1px solid #2a4180; color: #93c5fd; border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .stat { background: #1a2e5c; border: 1px solid #2a4180; border-radius: 999px; padding: 3px 10px; color: #93a6d1; font-size: 12px; }
+  .stat b { color: #fff; }
+  .empty { color: #93a6d1; font-size: 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tab { flex: 1; background: #1a2e5c; border: 1px solid #2a4180; color: #93a6d1; border-radius: 8px; padding: 5px; cursor: pointer; font-size: 12px; font-family: inherit; }
+  .tab.on { background: #3b82f6; color: #fff; }
+  .md { line-height: 1.65; font-size: 13px; }
+  .md h3 { font-size: 14px; color: #93c5fd; margin: 10px 0 4px; }
+  .md ul { padding-left: 18px; margin: 4px 0; }
+  .md table { border-collapse: collapse; font-size: 12px; }
+  .md td { border: 1px solid #2a4180; padding: 3px 6px; }
+  .ticker { font-size: 12px; color: #93a6d1; max-height: 180px; overflow-y: auto; margin-top: 10px; }
+  .ticker b { color: #e6eeff; }
+  .modal { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px; z-index: 50; }
+  .modal[hidden] { display: none; }
+  .box { background: #13234a; border: 1px solid #2a4180; border-radius: 16px; padding: 18px; width: min(760px, 100%); max-height: 88vh; overflow-y: auto; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 AI 오피스 <small style="color:#93a6d1;font-size:12px">대표님 전용</small></h1>
+  <span class="sp"></span>
+  <span class="live" id="live"></span>
+  <button class="btn" id="btnOut" hidden>로그아웃</button>
+</header>
+
+<div class="gate" id="gate">
+  <h2>🔒 대표님 전용 페이지</h2>
+  <p id="gateMsg">불러오는 중…</p>
+  <button class="btn red" id="btnIn" hidden>Google로 로그인</button>
+</div>
+
+<main class="layout" id="main" hidden>
+  <section>
+    <div id="building"></div>
+    <div class="panel" style="margin-top:14px">
+      <h3>📜 최근 활동</h3>
+      <div class="ticker" id="ticker"></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="panel">
+      <h3>👥 직원</h3>
+      <div class="cards" id="staff"></div>
+    </div>
+    <div class="panel">
+      <h3>📋 일</h3>
+      <div class="stats" id="stats"></div>
+      <h4>🙋 대표님 차례</h4><div class="cards" id="approvals"></div>
+      <h4>⚙️ 진행 중 · ⏳ 대기</h4><div class="cards" id="doing"></div>
+      <h4>⚠️ 실패</h4><div class="cards" id="failed"></div>
+      <h4>✅ 최근 완료</h4><div class="cards" id="done"></div>
+    </div>
+    <div class="panel">
+      <h3>📑 오늘의 회사 보고</h3>
+      <div class="tabs" id="tabs"></div>
+      <div class="md" id="report"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="modal" hidden><div class="box" id="modalBox"></div></div>
+
+<script src="office-view.js?v=20261212"></script>
+<script type="module">
+import { db, watchUser, ownerLogin, logout, isOwner, $ } from '/assets/fb.js?v=20261127';
+import { doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const SLOT = { "09": "9시 오전", "13": "13시 점심", "18": "18시 마감" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S = null, updatedAt = 0, slot = null, view = null, unsub = null;
+
+function md(src) {
+  const lines = esc(src).split("\n");
+  let out = "", inList = false, inTable = false;
+  const inline = (t) => t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const close = () => { if (inList) { out += "</ul>"; inList = false; } if (inTable) { out += "</table>"; inTable = false; } };
+  for (const raw of lines) {
+    const l = raw.trimEnd();
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      if (/^\s*\|[\s:\-|]+\|\s*$/.test(l)) continue;
+      if (!inTable) { close(); out += "<table>"; inTable = true; }
+      out += "<tr>" + l.trim().slice(1, -1).split("|").map((c) => `<td>${inline(c.trim())}</td>`).join("") + "</tr>";
+      continue;
+    }
+    if (inTable) { out += "</table>"; inTable = false; }
+    let m;
+    if ((m = l.match(/^#{1,4}\s+(.*)/))) { close(); out += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/))) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(m[1])}</li>`; }
+    else if (!l.trim()) close();
+    else { close(); out += `<p>${inline(l)}</p>`; }
+  }
+  close();
+  return out;
+}
+
+const emp = (id) => S.employees.find((e) => e.id === id);
+const av = (e) => `<div class="av" style="background:${esc(e?.color || "#475569")}">${esc(e?.emoji || "🙂")}</div>`;
+function left(until) {
+  const s = Math.max(0, until - Date.now() / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`;
+}
+function line(e) {
+  return { "휴가": `🏖️ 휴가 · ${left(e.until)} 뒤 복귀`, "쉬는중": `☕ ${e.note || "쉬는 중"}`, "일하는중": `✍️ ${e.note || "일하는 중"}`,
+           "회의": `💬 ${e.note || "회의 중"}`, "꺼짐": "💤 퇴근" }[e.status] || "🟢 일 기다리는 중";
+}
+function card(t, cls = "") {
+  const e = emp(t.assignee);
+  return `<div class="card click ${cls}" data-task="${t.id}">${av(e)}<div><div class="t">${t.kind === "review" ? "🔍 " : ""}${esc(t.title)}</div>
+    <div class="s">${esc(e?.name || t.assignee)} · ${esc(t.status)} · ${esc((t.finished_at || t.started_at || t.created_at || "").slice(5, 16))}</div></div></div>`;
+}
+const list = (id, rows, cls, empty) => { $(id).innerHTML = rows.length ? rows.map((t) => card(t, cls)).join("") : `<div class="empty">${empty}</div>`; };
+
+function render() {
+  view.update(S);
+  $("#staff").innerHTML = S.employees.map((e) => `<div class="card">${av(e)}<div><div class="t">${esc(e.name)} <span class="badge">${esc(e.ai)}</span>${e.lead ? ' <span class="badge">팀장</span>' : ""}</div><div class="s">${esc(line(e))}</div></div></div>`).join("");
+  const st = S.stats;
+  $("#stats").innerHTML = `<span class="stat">대기 <b>${st.waiting}</b></span><span class="stat">진행 <b>${st.doing}</b></span><span class="stat">오늘 완료 <b>${st.done_today}</b></span><span class="stat">결재 <b>${st.approval}</b></span><span class="stat">실패 <b>${st.failed}</b></span>`;
+  const T = S.tasks;
+  list("#approvals", T.filter((t) => t.status === "결재대기"), "ap", "결재할 일이 없어요");
+  list("#doing", T.filter((t) => ["진행중", "대기"].includes(t.status)), "", "진행·대기 중인 일이 없어요");
+  list("#failed", T.filter((t) => t.status === "실패"), "bad", "실패한 일이 없어요");
+  list("#done", T.filter((t) => ["완료", "승인", "반려"].includes(t.status)).slice(0, 8), "", "아직 완료된 일이 없어요");
+  document.querySelectorAll("[data-task]").forEach((c) => c.onclick = () => openTask(+c.dataset.task));
+  if (!slot) slot = S.reports.length ? S.reports[S.reports.length - 1].slot : "09";
+  $("#tabs").innerHTML = [["09", SLOT["09"]], ["13", SLOT["13"]], ["18", SLOT["18"]]].map(([k, v]) => `<button class="tab${k === slot ? " on" : ""}" data-slot="${k}">${v}</button>`).join("");
+  document.querySelectorAll("[data-slot]").forEach((b) => b.onclick = () => { slot = b.dataset.slot; render(); });
+  const r = S.reports.find((x) => x.slot === slot);
+  $("#report").innerHTML = r ? md(r.content) : `<div class="empty">아직 ${SLOT[slot]} 보고가 없어요.</div>`;
+  $("#ticker").innerHTML = S.events.map((ev) => {
+    const e = emp(ev.employee);
+    return `<div>${esc(ev.ts.slice(11, 16))} <b>${esc(e ? e.name : ev.employee === "ceo" ? "대표님" : ev.employee)}</b> ${esc(ev.text)}</div>`;
+  }).join("") || '<div class="empty">아직 활동이 없어요.</div>';
+}
+
+function openTask(id) {
+  const t = S.tasks.find((x) => x.id === id);
+  if (!t) return;
+  const e = emp(t.assignee);
+  $("#modalBox").innerHTML = `<div style="display:flex;gap:10px;align-items:center">${av(e)}<div><b>${esc(t.title)}</b>
+    <div class="s" style="color:#93a6d1;font-size:12px">${esc(e?.name || t.assignee)}${e ? " (" + esc(e.ai) + ")" : ""} · ${esc(t.status)}</div></div></div>
+    ${t.status === "실패" ? `<p style="color:#fbbf24">실패 이유: ${esc(t.error || "알 수 없음")}</p>` : ""}
+    <div class="md">${t.result ? md(t.result) + (t.result.length >= 1500 ? '<p class="empty">…(앞부분만 보여요. 전체는 집 사무실 화면에서)</p>' : "") : '<p class="empty">결과 미리보기가 없어요.</p>'}</div>
+    <div style="text-align:right;margin-top:10px"><button class="btn" id="mClose">닫기</button></div>`;
+  $("#modal").hidden = false;
+  $("#mClose").onclick = () => $("#modal").hidden = true;
+}
+$("#modal").onclick = (ev) => { if (ev.target.id === "modal") $("#modal").hidden = true; };
+
+function tickLive() {
+  if (!updatedAt) return;
+  const sec = (Date.now() - updatedAt) / 1000;
+  const el = $("#live");
+  if (sec > 300) { el.textContent = `⚠️ 사무실 서버 연결 끊김 (마지막 ${new Date(updatedAt).toLocaleTimeString("ko-KR")})`; el.className = "live bad"; }
+  else { el.textContent = `🟢 실시간 · ${new Date(updatedAt).toLocaleTimeString("ko-KR")} 갱신`; el.className = "live"; }
+  if (S) view.update(S);   // 남은 휴가 시간 갱신
+}
+setInterval(tickLive, 30000);
+
+function gate(msg, showLogin) {
+  $("#main").hidden = true; $("#gate").hidden = false;
+  $("#gateMsg").textContent = msg; $("#btnIn").hidden = !showLogin;
+}
+$("#btnIn").onclick = () => ownerLogin().catch((e) => gate("로그인하지 못했어요: " + e.message, true));
+$("#btnOut").onclick = () => logout();
+
+watchUser((u) => {
+  if (unsub) { unsub(); unsub = null; }
+  $("#btnOut").hidden = !u || u.isAnonymous;
+  if (!isOwner(u)) {
+    gate(u && !u.isAnonymous ? "접근 권한이 없습니다." : "대표님 Google 계정으로 로그인해 주세요.", !u || u.isAnonymous);
+    return;
+  }
+  $("#gate").hidden = true; $("#main").hidden = false;
+  if (!view) view = OfficeView($("#building"), { image: "office.jpg?v=20261212" });
+  unsub = onSnapshot(doc(db, "office", "status"), (snap) => {
+    if (!snap.exists()) { $("#live").textContent = "아직 사무실 서버에서 받은 정보가 없어요"; return; }
+    const d = snap.data();
+    try { S = JSON.parse(d.json); } catch { return; }
+    updatedAt = d.updatedAt?.toMillis ? d.updatedAt.toMillis() : Date.now();
+    render(); tickLive();
+  }, (err) => gate("정보를 읽지 못했어요: " + err.message, false));
+});
+</script>
+</body>
+</html>

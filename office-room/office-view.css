@@ -1,0 +1,50 @@
+/* 사무실 건물 그림 + 직원 (공용) */
+.ov-building {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
+  background: #dfeaf5; box-shadow: 0 10px 40px #0006;
+}
+.ov-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; pointer-events: none; }
+.ov-rooms, .ov-people { position: absolute; inset: 0; }
+.ov-room { position: absolute; pointer-events: none; }
+.ov-room-name {
+  position: absolute; left: 3%; top: 5%; background: #0f1d3ad0; color: #fff; font-weight: 800;
+  font-size: clamp(8px, .9vw, 13px); padding: 1px 7px; border-radius: 6px; white-space: nowrap;
+}
+.ov-mail { position: absolute; right: 6%; top: 6%; font-size: clamp(14px, 2vw, 28px); animation: ov-bounce 1s ease-in-out infinite alternate; }
+@keyframes ov-bounce { from { translate: 0 0; } to { translate: 0 -5px; } }
+.ov-people { z-index: 5; }
+.ov-person {
+  position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; transition: left 2.5s ease-in-out, top 2.5s ease-in-out;
+}
+.ov-body {
+  width: clamp(26px, 3.4vw, 54px); height: clamp(26px, 3.4vw, 54px); border-radius: 50%;
+  display: grid; place-items: center; font-size: clamp(14px, 2vw, 30px);
+  border: 3px solid #fff; box-shadow: 0 3px 8px #0006;
+}
+.ov-tag {
+  margin-top: 2px; white-space: nowrap; background: #0f1d3ae0; color: #fff; font-weight: 800;
+  font-size: clamp(8px, .85vw, 12px); padding: 1px 7px; border-radius: 6px;
+}
+.ov-tag small { color: #93c5fd; font-weight: 700; }
+.ov-status {
+  margin-bottom: 3px; white-space: nowrap; font-size: clamp(8px, .8vw, 11px); font-weight: 800;
+  background: #fff8; color: #1f2937; padding: 0 6px; border-radius: 6px; backdrop-filter: blur(2px);
+}
+.ov-status[hidden] { display: none; }
+.ov-person.st-work .ov-body { box-shadow: 0 0 0 4px #22c55e, 0 3px 8px #0006; animation: ov-type .6s ease-in-out infinite alternate; }
+.ov-person.st-meet .ov-body { box-shadow: 0 0 0 4px #3b82f6, 0 3px 8px #0006; }
+.ov-person.st-off .ov-body, .ov-person.st-rest .ov-body { box-shadow: 0 0 0 4px #f59e0b, 0 3px 8px #0006; }
+.ov-person.st-out { opacity: .55; filter: grayscale(.8); }
+@keyframes ov-type { from { translate: 0 0; } to { translate: 0 -3px; } }
+.ov-talk {
+  position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  background: #fff; color: #1f2937; font-size: clamp(9px, .9vw, 13px); font-weight: 700;
+  padding: 4px 10px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 8px #0005;
+  animation: ov-pop .25s ease-out; z-index: 2;
+}
+.ov-talk::after {
+  content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: #fff;
+}
+@keyframes ov-pop { from { scale: .6; opacity: 0; } to { scale: 1; opacity: 1; } }

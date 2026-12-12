@@ -31,6 +31,16 @@ service cloud.firestore {
     match /news/{id}   { allow read: if true; allow create, update: if isOwner() && validPost(); allow delete: if isOwner(); }
     match /word/{id}   { allow read: if true; allow create, update: if isOwner() && validPost(); allow delete: if isOwner(); }
 
+    // ---------------- AI 오피스 상황: 주인만 읽기, 집 서버 봇만 쓰기 ----------------
+    match /office/{doc} {
+      allow read: if isOwner();
+      allow write: if request.auth != null
+        && request.auth.uid == 'vQstVWxy6dctBRMm58xgZj6wevl1'
+        && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+    }
+
     // ---------------- 방명록: 누구나 쓰기, 쓴 사람·주인만 수정/삭제 ----------------
     function validGuest() {
       return request.resource.data.keys().hasOnly(['title', 'name', 'body', 'uid', 'createdAt', 'updatedAt'])
