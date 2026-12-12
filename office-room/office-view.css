@@ -51,7 +51,7 @@
 @keyframes ov-pop { from { scale: .6; opacity: 0; } to { scale: 1; opacity: 1; } }
 
 /* 전신 그림 직원 */
-.ov-sprite { height: 13cqh; width: auto; display: block; filter: drop-shadow(0 2px 2px #0005); user-select: none; -webkit-user-drag: none; }
+.ov-sprite { height: 9.1cqh; width: auto; display: block; filter: drop-shadow(0 2px 2px #0005); user-select: none; -webkit-user-drag: none; }
 .ov-sprite[hidden], .ov-body[hidden] { display: none; }
 .ov-tag { margin-top: -0.6cqh; position: relative; z-index: 1; }
 .ov-person.st-work .ov-sprite { filter: drop-shadow(0 0 3px #22c55e) drop-shadow(0 0 3px #22c55e); animation: ov-type .6s ease-in-out infinite alternate; }
