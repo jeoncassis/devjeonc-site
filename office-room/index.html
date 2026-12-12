@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>AI 오피스</title>
-<link rel="stylesheet" href="office-view.css?v=20261212">
+<link rel="stylesheet" href="office-view.css?v=2">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #0c1730; color: #e6eeff; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; }
@@ -52,6 +52,7 @@
   .card .t { font-weight: 700; font-size: 13px; }
   .card .s { color: #93a6d1; font-size: 12px; }
   .av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; border: 2px solid #fff3; }
+  .av.face { background-repeat: no-repeat; background-size: 210% auto; background-position: 50% 3%; }
   .badge { background: #0c1730; border: 1px solid #2a4180; color: #93c5fd; border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; }
   .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .stat { background: #1a2e5c; border: 1px solid #2a4180; border-radius: 999px; padding: 3px 10px; color: #93a6d1; font-size: 12px; }
@@ -128,7 +129,7 @@
 
 <div class="modal" id="modal" hidden><div class="box" id="modalBox"></div></div>
 
-<script src="office-view.js?v=20261212"></script>
+<script src="office-view.js?v=2"></script>
 <script type="module">
 import { db, watchUser, ownerLogin, logout, isOwner, $ } from '/assets/fb.js?v=20261212';
 import { doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -162,7 +163,9 @@ function md(src) {
 }
 
 const emp = (id) => S.employees.find((e) => e.id === id);
-const av = (e) => `<div class="av" style="background:${esc(e?.color || "#475569")}">${esc(e?.emoji || "🙂")}</div>`;
+const av = (e) => e?.avatar
+  ? `<div class="av face" style="background-color:${esc(e.color)};background-image:url(people/${esc(e.avatar)}.png?v=1)"></div>`
+  : `<div class="av" style="background:${esc(e?.color || "#475569")}">${esc(e?.emoji || "🙂")}</div>`;
 function left(until) {
   const s = Math.max(0, until - Date.now() / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`;

@@ -1,5 +1,6 @@
 /* 사무실 건물 그림 + 직원 (공용) */
 .ov-building {
+  container-type: size;   /* 사람 크기를 건물 높이에 맞추려고(cqh 단위) */
   position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
   background: #dfeaf5; box-shadow: 0 10px 40px #0006;
 }
@@ -48,3 +49,13 @@
   border: 6px solid transparent; border-top-color: #fff;
 }
 @keyframes ov-pop { from { scale: .6; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* 전신 그림 직원 */
+.ov-sprite { height: 13cqh; width: auto; display: block; filter: drop-shadow(0 2px 2px #0005); user-select: none; -webkit-user-drag: none; }
+.ov-sprite[hidden], .ov-body[hidden] { display: none; }
+.ov-tag { margin-top: -0.6cqh; position: relative; z-index: 1; }
+.ov-person.st-work .ov-sprite { filter: drop-shadow(0 0 3px #22c55e) drop-shadow(0 0 3px #22c55e); animation: ov-type .6s ease-in-out infinite alternate; }
+.ov-person.st-meet .ov-sprite { filter: drop-shadow(0 0 3px #3b82f6) drop-shadow(0 0 3px #3b82f6); }
+.ov-person.st-off .ov-sprite, .ov-person.st-rest .ov-sprite { filter: drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 3px #f59e0b); }
+.ov-ceo { cursor: default; }
+.ov-ceo .ov-tag { background: #92400ee6; }

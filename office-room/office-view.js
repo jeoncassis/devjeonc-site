@@ -25,6 +25,8 @@
     root.innerHTML = `<img class="ov-img" src="${esc(opts.image || "office.jpg")}" alt="사무실 건물">
       <div class="ov-rooms"></div><div class="ov-people"></div>`;
     const layer = root.querySelector(".ov-people");
+    const base = opts.base || "";                       // 그림 폴더 앞 경로
+    const sprite = (a) => `${base}people/${a}.png?v=1`;
     const shownBubble = {};
     const talkTimer = {};
     let first = true;
@@ -50,8 +52,23 @@
            ${r.id === "ceo" && S.stats?.new_directive ? '<span class="ov-mail" title="대표님 지시 처리 중">📩</span>' : ""}
          </div>`).join("");
 
+      // 대표님: 항상 대표실 가운데
+      const ceoAv = S.company?.ceo_avatar;
+      let ceo = layer.querySelector(".ov-ceo");
+      if (ceoAv && !ceo) {
+        ceo = document.createElement("div");
+        ceo.className = "ov-person ov-ceo";
+        ceo.innerHTML = `<img class="ov-sprite" alt="대표님" src="${sprite(ceoAv)}"><div class="ov-tag">대표님</div>`;
+        layer.append(ceo);
+      }
+      if (ceo) {
+        const r = roomOf("ceo");
+        ceo.style.left = (r.x + r.w * 0.5) + "%";
+        ceo.style.top = (r.y + r.h * 0.93) + "%";
+      }
+
       const ids = new Set(S.employees.map((e) => e.id));
-      layer.querySelectorAll(".ov-person").forEach((el) => { if (!ids.has(el.dataset.id)) el.remove(); });
+      layer.querySelectorAll(".ov-person:not(.ov-ceo)").forEach((el) => { if (!ids.has(el.dataset.id)) el.remove(); });
       const groups = {};
       S.employees.forEach((e) => (groups[e.room] ||= []).push(e));
 
@@ -60,7 +77,7 @@
         if (!el) {
           el = document.createElement("div");
           el.dataset.id = e.id;
-          el.innerHTML = `<div class="ov-status"></div><div class="ov-body"></div><div class="ov-tag"></div>`;
+          el.innerHTML = `<div class="ov-status"></div><div class="ov-body"></div><img class="ov-sprite" alt=""><div class="ov-tag"></div>`;
           el.addEventListener("click", () => opts.onPerson && opts.onPerson(e.id));
           layer.append(el);
         }
@@ -69,12 +86,18 @@
         const r = roomOf(e.room);
         const fx = g.length > 1 ? 0.28 + 0.44 * (i / (g.length - 1)) : 0.5;
         el.style.left = (r.x + r.w * fx) + "%";
-        el.style.top = (r.y + r.h * 0.9) + "%";
+        el.style.top = (r.y + r.h * 0.93) + "%";
         el.className = "ov-person st-" + ({ "일하는중": "work", "회의": "meet", "휴가": "off", "쉬는중": "rest", "꺼짐": "out" }[e.status] || "idle");
         el.title = `${e.name} (${e.ai}) — ${e.status}`;
-        const body = el.querySelector(".ov-body");
-        body.style.background = e.color;
-        body.textContent = e.emoji;
+        const body = el.querySelector(".ov-body"), img = el.querySelector(".ov-sprite");
+        if (e.avatar) {                                   // 전신 그림
+          const src = sprite(e.avatar);
+          if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+          img.alt = e.name; img.hidden = false; body.hidden = true;
+        } else {                                          // 그림 없으면 이모지 동그라미
+          body.style.background = e.color; body.textContent = e.emoji;
+          img.hidden = true; body.hidden = false;
+        }
         el.querySelector(".ov-tag").innerHTML = `${esc(e.name)} <small>${esc(e.ai)}</small>`;
         const st = statusText(e);
         const stEl = el.querySelector(".ov-status");
