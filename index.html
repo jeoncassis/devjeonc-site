@@ -41,7 +41,13 @@
     <a class="btn ghost" href="/about/" data-i18n="home_btn_about">개발자 소개</a>
     <a class="btn" href="/apps/" data-i18n="home_btn_apps">앱 보러가기</a>
     <a class="btn ghost" href="/guestbook/" data-i18n="home_btn_guestbook">방명록</a>
+    <a class="btn" id="officeBtn" href="/office-room/" style="display:none">🏢 AI 오피스</a>
   </nav>
 </main>
+<script type="module">
+// 대표님(관리자)으로 로그인돼 있을 때만 AI 오피스 버튼을 보여 줌
+import { watchUser, isOwner } from '/assets/fb.js?v=20261212';
+watchUser((u) => { document.getElementById('officeBtn').style.display = isOwner(u) ? '' : 'none'; });
+</script>
 </body>
 </html>

@@ -85,6 +85,8 @@ export function adminBar(el, user) {
   const t = (k, def) => (window.I18N && typeof window.I18N.t === 'function' ? window.I18N.t(k) : def);
   if (isOwner(user)) {
     el.append(t('admin_logged_in', '관리자로 로그인됨 · '));
+    const o = document.createElement('a'); o.href = '/office-room/'; o.textContent = '🏢 AI 오피스'; o.style.marginRight = '8px';
+    el.append(o);
     const b = document.createElement('button'); b.className = 'link'; b.textContent = t('admin_logout', '로그아웃');
     b.onclick = () => logout().catch((e) => toast(errMsg(e)));
     el.append(b);
