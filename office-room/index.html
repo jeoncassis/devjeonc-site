@@ -187,7 +187,18 @@ function usageBar(e) {
   if (!u) return `<div class="usage none">사용량 측정 전</div>`;
   const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
   const level = pct >= 90 ? "hi" : pct >= 70 ? "mid" : "lo";
-  return `<div class="usage ${level}" title="${esc(u.what)} 한도 ${esc(pct)}% 사용"><div class="ub"><i style="width:${esc(pct)}%"></i></div><span>${esc(u.what)} ${esc(pct)}%</span></div>`;
+  let extra = "";
+  if ((u.what === "5시간" || u.what === "주간") && Number(u.reset) > Date.now() / 1000) {
+    const d = new Date(Number(u.reset) * 1000);
+    const now = new Date();
+    const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    extra = sameDay ? ` · ${hh}:${mm} 초기화` : ` · ${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm} 초기화`;
+  } else if (u.what === "하루 요청" || u.what === "하루 토큰") {
+    extra = " · 조금씩 회복";
+  }
+  return `<div class="usage ${level}" title="${esc(u.what)} 한도 ${esc(pct)}% 사용${esc(extra)}"><div class="ub"><i style="width:${esc(pct)}%"></i></div><span>${esc(u.what)} ${esc(pct)}%${esc(extra)}</span></div>`;
 }
 function card(t, cls = "") {
   const e = emp(t.assignee);
