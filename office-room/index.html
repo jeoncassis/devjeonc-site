@@ -82,12 +82,10 @@
     .side .panel { overflow: visible; }
     .tick-panel .ticker { max-height: 180px; }
   }
+  .usage-wrap{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .usage-wrap .usage{margin-top:0}
   .usage{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--muted, #94a3b8)}
-  .usage .ub{flex:none;width:80px;height:6px;border-radius:3px;background:rgba(148,163,184,.25);overflow:hidden}
-  .usage .ub i{display:block;height:100%;border-radius:3px}
-  .usage.lo .ub i{background:#22c55e}
-  .usage.mid .ub i{background:#f59e0b}
-  .usage.hi .ub i{background:#ef4444}
+  .usage.mid span{color:#f59e0b}
   .usage.hi span{color:#ef4444;font-weight:600}
   .usage.none{opacity:.6}
 </style>
@@ -185,20 +183,29 @@ function line(e) {
 function usageBar(e) {
   const u = e?.usage;
   if (!u) return `<div class="usage none">사용량 측정 전</div>`;
-  const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
-  const level = pct >= 90 ? "hi" : pct >= 70 ? "mid" : "lo";
-  let extra = "";
-  if ((u.what === "5시간" || u.what === "주간") && Number(u.reset) > Date.now() / 1000) {
-    const d = new Date(Number(u.reset) * 1000);
-    const now = new Date();
+  const nowSec = Date.now() / 1000;
+  const now = new Date();
+  const fmtReset = (r) => {
+    const d = new Date(Number(r) * 1000);
     const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
     const hh = String(d.getHours()).padStart(2, "0");
     const mm = String(d.getMinutes()).padStart(2, "0");
-    extra = sameDay ? ` · ${hh}:${mm} 초기화` : ` · ${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm} 초기화`;
-  } else if (u.what === "하루 요청" || u.what === "하루 토큰") {
-    extra = " · 조금씩 회복";
+    return sameDay ? `${hh}:${mm} 초기화` : `${d.getMonth() + 1}월 ${d.getDate()}일 ${hh}:${mm} 초기화`;
+  };
+  if (Array.isArray(u.windows) && u.windows.length) {
+    const rows = u.windows.map((w) => {
+      const pct = Math.max(0, Math.min(100, Number(w.pct) || 0));
+      const level = pct >= 90 ? "hi" : pct >= 70 ? "mid" : "lo";
+      const extra = Number(w.reset) > nowSec ? ` · ${fmtReset(w.reset)}` : "";
+      return `<div class="usage ${level}"><span>${esc(w.label)}: ${esc(pct)}%${esc(extra)}</span></div>`;
+    });
+    return `<div class="usage-wrap">${rows.join("")}</div>`;
   }
-  return `<div class="usage ${level}" title="${esc(u.what)} 한도 ${esc(pct)}% 사용${esc(extra)}"><div class="ub"><i style="width:${esc(pct)}%"></i></div><span>${esc(u.what)} ${esc(pct)}%${esc(extra)}</span></div>`;
+  const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
+  const level = pct >= 90 ? "hi" : pct >= 70 ? "mid" : "lo";
+  const label = (u.what === "5시간" || u.what === "하루 요청" || u.what === "하루 토큰") ? "당일" : u.what;
+  const extra = (u.what === "5시간" || u.what === "당일" || u.what === "주간") && Number(u.reset) > nowSec ? ` · ${fmtReset(u.reset)}` : "";
+  return `<div class="usage ${level}"><span>${esc(label)}: ${esc(pct)}%${esc(extra)}</span></div>`;
 }
 function card(t, cls = "") {
   const e = emp(t.assignee);
