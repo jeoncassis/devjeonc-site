@@ -64,7 +64,7 @@
         }
         const r = roomOf(f.room);
         el.style.left = (r.x + r.w * (f.x ?? 0.5)) + "%";
-        el.style.top = (r.y + r.h * 0.93) + "%";
+        el.style.top = (r.y + r.h * 0.98) + "%";
       }
 
       const ids = new Set(S.employees.map((e) => e.id));
@@ -84,10 +84,17 @@
         const g = groups[e.room];
         const i = g.indexOf(e);
         const r = roomOf(e.room);
-        const fx = g.length > 1 ? 0.28 + 0.44 * (i / (g.length - 1)) : 0.5;
-        el.style.left = (r.x + r.w * fx) + "%";
-        el.style.top = (r.y + r.h * 0.93) + "%";
+        const atSpot = e.spot && e.room === e.desk;
+        if (atSpot) {
+          el.style.left = (r.x + r.w * e.spot.x) + "%";
+          el.style.top = (r.y + r.h * e.spot.y) + "%";
+        } else {
+          const fx = g.length > 1 ? 0.28 + 0.44 * (i / (g.length - 1)) : 0.5;
+          el.style.left = (r.x + r.w * fx) + "%";
+          el.style.top = (r.y + r.h * 0.98) + "%";
+        }
         el.className = "ov-person st-" + ({ "일하는중": "work", "회의": "meet", "휴가": "off", "쉬는중": "rest", "꺼짐": "out" }[e.status] || "idle");
+        if (atSpot && e.spot.seated) el.classList.add("ov-seated");
         el.title = `${e.name} (${e.ai}) — ${e.status}`;
         const body = el.querySelector(".ov-body"), img = el.querySelector(".ov-sprite");
         if (e.avatar) {                                   // 전신 그림

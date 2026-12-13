@@ -60,3 +60,4 @@
 .ov-fixed { cursor: default; }
 .ov-fixed .ov-tag { background: #334155e6; }
 .ov-ceo .ov-tag { background: #92400ee6; }
+.ov-seated .ov-sprite { clip-path: inset(0 0 40% 0); margin-bottom: calc(-9.1cqh * 0.40); }
