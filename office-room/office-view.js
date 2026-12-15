@@ -13,7 +13,7 @@
     switch (e.status) {
       case "일하는중": return "✍️ 일하는 중";
       case "회의": return "💬 회의 중";
-      case "휴가": return `🏖️ 휴가 · ${left(e.until)} 뒤 복귀`;
+      case "휴가": return e.provider === "ollama_pc" ? "🍖 옥상 휴가 · AI 꺼짐" : `🍖 옥상 휴가 · ${left(e.until)} 뒤 복귀`;
       case "쉬는중": return `☕ 쉬는 중 · ${left(e.until)}`;
       case "꺼짐": return "💤 퇴근";
       default: return "";
