@@ -135,7 +135,7 @@
 
 <div class="modal" id="modal" hidden><div class="box" id="modalBox"></div></div>
 
-<script src="office-view.js?v=6"></script>
+<script src="office-view.js?v=7"></script>
 <script type="module">
 import { db, watchUser, ownerLogin, logout, isOwner, $ } from '/assets/fb.js?v=20261212';
 import { doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -177,7 +177,7 @@ function left(until) {
   return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`;
 }
 function line(e) {
-  return { "휴가": e.provider === "ollama_pc" ? "🍖 옥상 휴가 · AI 꺼짐" : `🍖 옥상 휴가 · ${left(e.until)} 뒤 복귀`, "쉬는중": `☕ ${e.note || "쉬는 중"}`, "일하는중": `✍️ ${e.note || "일하는 중"}`,
+  return { "휴가": e.provider === "ollama_pc" ? "🍖 옥상 휴가 · AI 꺼짐" : `🍖 옥상 휴가 · ${left(e.until)} 뒤 복귀`, "쉬는중": e.provider === "ollama_pc" ? "☕ 쉬는 중" : `☕ ${e.note || "쉬는 중"}`, "일하는중": `✍️ ${e.note || "일하는 중"}`,
            "회의": `💬 ${e.note || "회의 중"}`, "꺼짐": "💤 퇴근" }[e.status] || "🟢 일 기다리는 중";
 }
 function usageBar(e) {
