@@ -20,6 +20,79 @@
     }
   }
 
+  const SANTA_HAT = `<svg class="ov-hat" viewBox="0 0 100 90" aria-hidden="true">` +
+    `<path d="M14,70 C18,34 33,10 52,9 C70,8 82,22 87,48 L73,50 C70,40 66,35 62,37 C68,48 73,58 76,70 Z" fill="#d62828"/>` +
+    `<path d="M52,9 C68,9 80,22 87,48 L73,50 C70,40 66,35 62,37 C68,48 73,58 76,70 L56,70 C58,48 56,28 52,9 Z" fill="#a4161a"/>` +
+    `<circle cx="84" cy="52" r="10" fill="#fff" stroke="#ddd" stroke-width="2"/>` +
+    `<rect x="6" y="66" width="78" height="20" rx="10" fill="#fff" stroke="#ddd" stroke-width="2"/>` +
+    `</svg>`;
+  const headCache = {};
+
+  function measureHead(img) {
+    const key = img.getAttribute("src") || img.src;
+    if (!key) return { hx: 50, hw: 60 };
+    if (headCache[key]) return headCache[key];
+    let res = { hx: 50, hw: 60 };
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return res;
+    try {
+      const y0 = Math.floor(h * 0.06);
+      const y1 = Math.max(y0 + 1, Math.ceil(h * 0.09));
+      const bandH = y1 - y0;
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = bandH;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, y0, w, bandH, 0, 0, w, bandH);
+      const data = ctx.getImageData(0, 0, w, bandH).data;
+      let minX = w, maxX = -1;
+      for (let y = 0; y < bandH; y++) {
+        const row = y * w * 4;
+        for (let x = 0; x < w; x++) {
+          if (data[row + x * 4 + 3] > 128) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      if (maxX > minX) {
+        const cx = ((minX + maxX + 1) / 2) / w * 100;
+        const hw = ((maxX - minX + 1) / w) * 100;
+        res = { hx: +cx.toFixed(2), hw: +hw.toFixed(2) };
+      }
+    } catch (_) {
+      // 측정 실패 시 기본값(--hx:50%, --hw:60%) 사용
+    }
+    headCache[key] = res;
+    return res;
+  }
+
+  function applyHead(fig, img) {
+    const key = img.getAttribute("src") || "";
+    if (key && headCache[key]) {
+      fig.style.setProperty("--hx", headCache[key].hx + "%");
+      fig.style.setProperty("--hw", headCache[key].hw + "%");
+      return;
+    }
+    if (!img.complete || !img.naturalWidth) {
+      fig.style.removeProperty("--hx");
+      fig.style.removeProperty("--hw");
+      return;
+    }
+    const { hx, hw } = measureHead(img);
+    fig.style.setProperty("--hx", hx + "%");
+    fig.style.setProperty("--hw", hw + "%");
+  }
+
+  function bindHeadMeasure(fig, img) {
+    img.addEventListener("load", () => applyHead(fig, img));
+    img.addEventListener("error", () => {
+      fig.style.setProperty("--hx", "50%");
+      fig.style.setProperty("--hw", "60%");
+    });
+    applyHead(fig, img);
+  }
+
   window.OfficeView = function (root, opts = {}) {
     root.classList.add("ov-building");
     root.innerHTML = `<img class="ov-img" src="${esc(opts.image || "office.jpg")}" alt="사무실 건물">
@@ -59,8 +132,15 @@
           el = document.createElement("div");
           el.className = "ov-person ov-fixed" + (f.ceo ? " ov-ceo" : "");
           el.dataset.fix = i;
-          el.innerHTML = `<img class="ov-sprite" alt="${esc(f.name)}" src="${sprite(f.avatar)}"><div class="ov-tag">${esc(f.name)}</div>`;
+          el.innerHTML = `<span class="ov-fig">${SANTA_HAT}<img class="ov-sprite" alt="${esc(f.name)}" src="${sprite(f.avatar)}"></span><div class="ov-tag">${esc(f.name)}</div>`;
+          bindHeadMeasure(el.querySelector(".ov-fig"), el.querySelector(".ov-sprite"));
           layer.append(el);
+        } else {
+          const src = sprite(f.avatar), img = el.querySelector(".ov-sprite");
+          if (img.getAttribute("src") !== src) {
+            img.setAttribute("src", src);
+            applyHead(el.querySelector(".ov-fig"), img);
+          }
         }
         const r = roomOf(f.room);
         el.style.left = (r.x + r.w * (f.x ?? 0.5)) + "%";
@@ -77,7 +157,8 @@
         if (!el) {
           el = document.createElement("div");
           el.dataset.id = e.id;
-          el.innerHTML = `<div class="ov-status"></div><div class="ov-body"></div><img class="ov-sprite" alt=""><div class="ov-tag"></div>`;
+          el.innerHTML = `<div class="ov-status"></div><div class="ov-body">${SANTA_HAT}<span class="ov-emoji"></span></div><span class="ov-fig">${SANTA_HAT}<img class="ov-sprite" alt=""></span><div class="ov-tag"></div>`;
+          bindHeadMeasure(el.querySelector(".ov-fig"), el.querySelector(".ov-sprite"));
           el.addEventListener("click", () => opts.onPerson && opts.onPerson(e.id));
           layer.append(el);
         }
@@ -96,14 +177,17 @@
         el.className = "ov-person st-" + ({ "일하는중": "work", "회의": "meet", "휴가": "off", "쉬는중": "rest", "꺼짐": "out" }[e.status] || "idle");
         if (atSpot && e.spot.seated) el.classList.add("ov-seated");
         el.title = `${e.name} (${e.ai}) — ${e.status}`;
-        const body = el.querySelector(".ov-body"), img = el.querySelector(".ov-sprite");
+        const body = el.querySelector(".ov-body"), fig = el.querySelector(".ov-fig"), img = el.querySelector(".ov-sprite");
         if (e.avatar) {                                   // 전신 그림
           const src = sprite(e.avatar);
-          if (img.getAttribute("src") !== src) img.setAttribute("src", src);
-          img.alt = e.name; img.hidden = false; body.hidden = true;
+          if (img.getAttribute("src") !== src) {
+            img.setAttribute("src", src);
+            applyHead(fig, img);
+          }
+          img.alt = e.name; fig.hidden = false; body.hidden = true;
         } else {                                          // 그림 없으면 이모지 동그라미
-          body.style.background = e.color; body.textContent = e.emoji;
-          img.hidden = true; body.hidden = false;
+          body.style.background = e.color; body.querySelector(".ov-emoji").textContent = e.emoji;
+          fig.hidden = true; body.hidden = false;
         }
         el.querySelector(".ov-tag").innerHTML = `${esc(e.name)} <small>${esc(e.ai)}</small>`;
         const st = statusText(e);
