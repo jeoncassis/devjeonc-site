@@ -29,8 +29,8 @@
       err_title_required: '제목을 적어 주세요.',
 
       // index.html
-      home_title: '퍼블릭 개발연구소',
-      home_desc: '이곳은 퍼블릭 개발연구소가 개발하며 노는 공간입니다.',
+      home_title: 'Commons Lab',
+      home_desc: '이곳은 Commons Lab가 개발하며 노는 공간입니다.',
       home_btn_about: '개발자 소개',
       home_btn_apps: '앱 보러가기',
       home_btn_guestbook: '방명록',
@@ -148,8 +148,8 @@
       err_title_required: 'Please enter a title.',
 
       // index.html
-      home_title: "Public DevLab",
-      home_desc: "A playground where Public DevLab develops and explores.",
+      home_title: "Commons Lab",
+      home_desc: "A playground where Commons Lab develops and explores.",
       home_btn_about: 'About Developer',
       home_btn_apps: 'View Apps',
       home_btn_guestbook: 'Guestbook',
