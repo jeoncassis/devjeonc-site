@@ -30,7 +30,7 @@
 
       // index.html
       home_title: 'Commons Lab',
-      home_desc: '이곳은 Commons Lab가 개발하며 노는 공간입니다.',
+      home_desc: '이곳은 Commons Lab이 개발하며 노는 공간입니다.',
       home_btn_about: '개발자 소개',
       home_btn_apps: '앱 보러가기',
       home_btn_guestbook: '방명록',
