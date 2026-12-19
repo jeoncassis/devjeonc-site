@@ -284,7 +284,7 @@ watchUser((u) => {
   }
   $("#gate").hidden = true; $("#main").hidden = false;
   requestAnimationFrame(fitBuilding);
-  if (!view) view = OfficeView($("#building"), { image: "office.jpg?v=20261220rooms" });
+  if (!view) view = OfficeView($("#building"), { image: "office.jpg?v=20261220rooms3" });
   unsub = onSnapshot(doc(db, "office", "status"), (snap) => {
     if (!snap.exists()) { $("#live").textContent = "아직 사무실 서버에서 받은 정보가 없어요"; return; }
     const d = snap.data();
