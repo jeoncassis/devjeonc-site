@@ -20,8 +20,8 @@ export const db = getFirestore(app);
 export { collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, orderBy, limit, serverTimestamp };
 
 // 사이트 주인 (Firestore 보안 규칙과 같은 기준 — 화면에 관리 버튼을 보일지만 정함)
-const OWNER = 'jeoncassis@gmail.com';
-export const isOwner = (u) => !!u && !u.isAnonymous && u.email === OWNER && u.emailVerified;
+const OWNERS = ['jeoncassis@gmail.com', 'tizurudev@gmail.com'];
+export const isOwner = (u) => !!u && !u.isAnonymous && OWNERS.includes(u.email) && u.emailVerified;
 
 /** 로그인 상태가 정해지면 한 번 + 바뀔 때마다 호출 */
 export function watchUser(cb) { return onAuthStateChanged(auth, cb); }

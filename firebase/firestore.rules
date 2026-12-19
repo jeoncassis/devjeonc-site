@@ -5,7 +5,7 @@ service cloud.firestore {
     // 사이트 주인(관리자) — Google 로그인 이메일로 확인
     function isOwner() {
       return request.auth != null
-        && request.auth.token.email == 'jeoncassis@gmail.com'
+        && request.auth.token.email in ['jeoncassis@gmail.com', 'tizurudev@gmail.com']
         && request.auth.token.email_verified == true;
     }
     function text(v, minLen, maxLen) {

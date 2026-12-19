@@ -46,7 +46,7 @@
 </main>
 <script type="module">
 // 대표님(관리자)으로 로그인돼 있을 때만 AI 오피스 버튼을 보여 줌
-import { watchUser, isOwner } from '/assets/fb.js?v=20261212';
+import { watchUser, isOwner } from '/assets/fb.js?v=20261219';
 watchUser((u) => { document.getElementById('officeBtn').style.display = isOwner(u) ? '' : 'none'; });
 </script>
 </body>
