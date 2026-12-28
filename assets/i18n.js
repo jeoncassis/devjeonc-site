@@ -6,7 +6,7 @@
     ko: {
       // Common / Navigation
       home_link: '← 홈',
-      site_title: '퍼블릭 개발연구소',
+      site_title: 'Commons Lab',
       dev_sub: 'Android & Windows app developer',
       loading: '불러오는 중…',
       write: '글쓰기',
@@ -36,7 +36,7 @@
       home_btn_guestbook: '방명록',
 
       // about/index.html & about/post.html
-      about_title: '개발자 소개 — 퍼블릭 개발연구소',
+      about_title: '개발자 소개 — Commons Lab',
       about_h1: '개발자 소개',
       about_back_link: '← 개발자 소개',
       about_photo: '사진',
@@ -53,7 +53,7 @@
       post_write_title: '{board} — 글쓰기',
 
       // apps/index.html
-      apps_title: '퍼블릭 개발연구소 앱 목록',
+      apps_title: 'Commons Lab 앱 목록',
       apps_h1: '앱 목록',
       apps_sec_android: 'Android',
       apps_sec_windows: 'Windows PC',
@@ -92,7 +92,7 @@
       dl_count_other: '다운로드 {count}회',
 
       // guestbook/index.html & guestbook/post.html
-      gb_title: '방명록 — 퍼블릭 개발연구소',
+      gb_title: '방명록 — Commons Lab',
       gb_h1: '방명록',
       gb_sub: '누구나 글을 남길 수 있어요. 제목을 누르면 내용을 볼 수 있어요.',
       gb_empty: '아직 글이 없어요. 첫 글을 남겨 주세요!',
@@ -125,7 +125,7 @@
     en: {
       // Common / Navigation
       home_link: '← Home',
-      site_title: "Public DevLab",
+      site_title: "Commons Lab",
       dev_sub: 'Android & Windows app developer',
       loading: 'Loading…',
       write: 'New Post',
@@ -155,7 +155,7 @@
       home_btn_guestbook: 'Guestbook',
 
       // about/index.html & about/post.html
-      about_title: "About Developer — Public DevLab",
+      about_title: "About Developer — Commons Lab",
       about_h1: 'About Developer',
       about_back_link: '← About Developer',
       about_photo: 'Photo',
@@ -172,7 +172,7 @@
       post_write_title: '{board} — New Post',
 
       // apps/index.html
-      apps_title: "Public DevLab Apps",
+      apps_title: "Commons Lab Apps",
       apps_h1: 'Apps',
       apps_sec_android: 'Android',
       apps_sec_windows: 'Windows PC',
@@ -211,7 +211,7 @@
       dl_count_other: '{count} downloads',
 
       // guestbook/index.html & guestbook/post.html
-      gb_title: "Guestbook — Public DevLab",
+      gb_title: "Guestbook — Commons Lab",
       gb_h1: 'Guestbook',
       gb_sub: 'Anyone can leave a message. Click a title to view the post.',
       gb_empty: 'No messages yet. Be the first to leave one!',
