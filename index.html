@@ -12,18 +12,18 @@
   main { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; text-align: center; padding: 50px 20px; }
   h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.2; margin: 0; align-self: start; letter-spacing: -0.02em; }
   .mid { display: inline-grid; justify-items: center; align-self: center; margin: 24px 0; }
-  .mid video { width: 0; min-width: 100%; height: auto; border-radius: 12px; margin-bottom: 16px; }
+  .mid img { width: 0; min-width: 100%; height: auto; border-radius: 12px; margin-bottom: 16px; }
   p { font-size: 1.15rem; color: #666; margin: 0; }
   .btn { align-self: end; display: inline-block; padding: 14px 32px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; background: #1a5fb4; color: #fff; text-decoration: none; transition: transform .15s, filter .15s; }
   .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
   .btns { align-self: end; display: flex; flex-direction: column; gap: 12px; width: min(280px, 100%); }
   .btns .btn { text-align: center; align-self: stretch; }
   .btn.ghost { background: #fff; color: #1a5fb4; border: 2px solid #1a5fb4; padding: 12px 30px; }
-  /* 넓은 화면: 정확히 한 화면 (동영상이 남는 높이에 맞춰 줄어듦) */
+  /* 넓은 화면: 정확히 한 화면 (이미지가 남는 높이에 맞춰 줄어듦) */
   @media (min-width: 721px) {
     main { height: 100vh; height: 100dvh; min-height: 0; padding: 28px 20px; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
     .mid { min-height: 0; max-height: 100%; margin: 16px 0; }
-    .mid video { max-height: calc(100vh - 400px); max-height: calc(100dvh - 400px); object-fit: contain; }
+    .mid img { max-height: calc(100vh - 400px); max-height: calc(100dvh - 400px); object-fit: contain; }
     .btns { gap: 10px; }
     .btn { padding: 11px 30px; }
     .btn.ghost { padding: 9px 28px; }
@@ -34,7 +34,7 @@
 <main>
   <h1 data-i18n="home_title">Commons Lab</h1>
   <div class="mid">
-    <video src="/intro.mp4" autoplay muted loop playsinline></video>
+    <img src="/assets/home.jpg?v=20261228" width="938" height="595" alt="Commons Lab 연구실">
     <p data-i18n="home_desc">이곳은 Commons Lab이 개발하며 노는 공간입니다.</p>
   </div>
   <nav class="btns">
